@@ -1,1 +1,543 @@
 
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Capinzal OS - V6.1 Cloud Master (Catálogo Rail Beer)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #0d0d0d; color: #eee; font-family: 'Segoe UI', Roboto, sans-serif; margin: 0; overflow-x: hidden; }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #111; }
+        ::-webkit-scrollbar-thumb { background: #444; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #b87333; }
+        .iot-bar { background: #1a1a1a; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #333; }
+        .iot-status { width: 12px; height: 12px; border-radius: 50%; display:inline-block; margin-right:8px; }
+        .iot-connected { background: #00ff00; box-shadow: 0 0 10px #00ff00; }
+        .iot-disconnected { background: #ff0000; box-shadow: 0 0 10px #ff0000; }
+        .iot-connecting { background: #ffcc00; box-shadow: 0 0 10px #ffcc00; animation: pulse 1s infinite; }
+        @keyframes pulse { 0% { opacity: 0.5; } 50% { opacity: 1; } 100% { opacity: 0.5; } }
+        .panel { background: #141414; border: 1px solid #2a2a2a; border-radius: 8px; padding: 15px; margin-bottom: 15px; }
+        .panel-header { font-size: 0.85rem; font-weight: bold; color: #888; text-transform: uppercase; margin-bottom: 15px; border-bottom: 1px solid #333; padding-bottom: 5px; display: flex; justify-content: space-between; align-items: center;}
+        .btn { padding: 10px 15px; border-radius: 6px; font-weight: bold; cursor: pointer; transition: 0.2s; border: 1px solid transparent; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+        .btn-primary { background: #b87333; color: #000; border-color: #d48a45; }
+        .btn-primary:hover { background: #d48a45; }
+        .btn-dark { background: #222; color: #ccc; border-color: #444; }
+        .btn-dark:hover { background: #333; color: #fff; }
+        .btn-export { background: #2563eb; color: #fff; border-color: #1d4ed8; }
+        .btn-export:hover { background: #1d4ed8; }
+        @keyframes dash { to { stroke-dashoffset: -40; } }
+        @keyframes dash_reverse { to { stroke-dashoffset: 40; } }
+        .pipe { stroke: #333; stroke-width: 6; fill: none; transition: stroke 0.3s; }
+        .pipe-flow-mosto { stroke: #eab308; stroke-width: 4; stroke-dasharray: 10 5; animation: dash 1s linear infinite; fill: none; }
+        .pipe-flow-agua { stroke: #3b82f6; stroke-width: 4; stroke-dasharray: 10 5; animation: dash_reverse 1s linear infinite; fill: none; }
+        .pipe-flow-quente { stroke: #ef4444; stroke-width: 4; stroke-dasharray: 10 5; animation: dash_reverse 1s linear infinite; fill: none; }
+        .hidden-flow { display: none; }
+        .spin { animation: spinFan 0.5s linear infinite; }
+        @keyframes spinFan { 100% { transform: rotate(360deg); } }
+        .pulse-fire { animation: pulseFire 1s infinite alternate; }
+        @keyframes pulseFire { 0% { opacity: 0.6; transform: scale(0.95); } 100% { opacity: 1; transform: scale(1.05); } }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.9rem; }
+        th, td { text-align: left; padding: 8px; border-bottom: 1px solid #222; }
+        th { color: #888; font-weight: normal; }
+        tr:hover { background-color: rgba(255,255,255,0.02); }
+        @media print {
+            body { background-color: #fff; color: #000; padding: 0; font-size: 12pt; }
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+            .panel { border: none; background: #fff; margin: 0; padding: 0; box-shadow: none; }
+            .panel-header { color: #000; border-bottom: 2px solid #000; margin-top: 20px; font-size: 14pt; }
+            table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+            th, td { border: 1px solid #000; padding: 8px; text-align: left; color: #000 !important; }
+            th { background-color: #e5e5e5 !important; font-weight: bold; }
+            h1, h2 { margin: 0; padding: 0; }
+            .text-[#b87333], .text-white, .text-gray-300, .text-gray-500, .text-yellow-400 { color: #000 !important; }
+            .bg-gray-800 { background-color: #fff !important; color: #000 !important; border: 1px solid #000 !important; }
+        }
+    </style>
+</head>
+<body class="p-0 md:p-4 max-w-7xl mx-auto">
+
+    <div id="login-screen" class="fixed inset-0 bg-[#0d0d0d] z-50 flex flex-col items-center justify-center no-print">
+        <div class="text-center mb-8">
+            <i class="fa-solid fa-train-tram text-[#b87333] text-6xl mb-4"></i>
+            <h1 class="text-3xl font-black uppercase tracking-widest text-white">Rail Beer</h1>
+            <p class="text-gray-500 uppercase tracking-widest text-sm mt-1">Acesso Restrito ao Mestre Cervejeiro</p>
+        </div>
+        <div class="bg-[#141414] p-8 rounded-lg border border-[#333] w-full max-w-md shadow-2xl">
+            <label class="text-xs text-gray-400 font-bold uppercase block mb-2">Chave de Segurança:</label>
+            <input type="password" id="input-senha" placeholder="Digite a senha..." class="w-full bg-[#222] text-white border border-[#444] rounded p-3 text-center font-bold outline-none focus:border-[#b87333] mb-4" onkeypress="verificarEnter(event)">
+            
+            <button onclick="verificarSenha()" id="btn-login" class="btn btn-primary w-full py-3">
+                <i class="fa-solid fa-lock-open"></i> DESBLOQUEAR SISTEMA
+            </button>
+            
+            <div id="login-erro" class="text-red-500 text-sm text-center mt-4 hidden bg-red-900/20 p-2 rounded border border-red-900">
+                <i class="fa-solid fa-triangle-exclamation"></i> Senha incorreta. Tente novamente.
+            </div>
+        </div>
+    </div>
+
+    <div class="hidden print-only mb-6 border-b-4 border-black pb-4 flex justify-between items-end">
+        <div>
+            <h1 class="text-3xl font-bold uppercase" id="print-title">Nome da Receita</h1>
+            <p class="text-lg text-gray-700 italic mt-2" id="print-desc">Descrição</p>
+            <div class="flex gap-8 mt-4 font-bold text-lg">
+                <div>Volume: <span id="print-vol">0</span> L</div>
+                <div>ABV: <span id="print-abv">0</span>%</div>
+                <div>IBU: <span id="print-ibu">0</span></div>
+                <div>Eficiência: <span id="print-ef">0</span>%</div>
+            </div>
+            <div class="flex gap-8 mt-2 text-md border-t border-gray-400 pt-2 font-bold">
+                <div>Água Infusão: <span id="print-agua-infusao">0.0</span> L</div>
+                <div>Água Lavagem: <span id="print-agua-lavagem">0.0</span> L</div>
+                <div class="border-l-2 border-black pl-4">Volume Total Água: <span id="print-agua-total">0.0</span> L</div>
+            </div>
+        </div>
+        <div class="text-right">
+            <h2 class="text-2xl font-black uppercase">RAIL BEER CAPINZAL</h2>
+            <p class="text-sm">Relatório Técnico de Produção</p>
+        </div>
+    </div>
+
+    <div class="iot-bar md:rounded-t-lg no-print">
+        <div class="font-bold text-gray-300 tracking-wider flex items-center gap-3">
+            <i class="fa-solid fa-beer-mug-empty text-[#b87333] text-xl"></i> 
+            <div>
+                <div class="text-lg">CAPINZAL OS <span class="text-xs text-[#b87333]">V6.1 CLOUD</span></div>
+                <div class="text-xs text-gray-500">Master Monitor & Receitas Dinâmicas</div>
+            </div>
+        </div>
+        <div class="flex items-center gap-4">
+            <button onclick="exportarBancoJSON()" class="btn btn-export text-xs py-1"><i class="fa-solid fa-download"></i> Exportar Banco JSON</button>
+            <button onclick="window.print()" class="btn btn-dark text-xs py-1"><i class="fa-solid fa-print"></i> Imprimir</button>
+            <div class="flex items-center gap-2 text-sm bg-black px-3 py-1.5 rounded border border-gray-800">
+                <span id="conn-dot" class="iot-status iot-connecting"></span>
+                <span id="conn-status" class="text-yellow-500 font-mono text-xs">A conectar...</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 mt-4 px-4 md:px-0">
+        <div class="lg:col-span-4 space-y-4">
+            <div class="panel no-print">
+                <div class="panel-header">
+                    <span><i class="fa-solid fa-cloud-arrow-down"></i> Banco de Receitas</span>
+                    <span id="cloud-status" class="text-xs text-yellow-500"><i class="fa-solid fa-spinner fa-spin"></i> Inicializando...</span>
+                </div>
+                <select id="select-receita" class="w-full bg-[#222] border border-[#444] text-[#ffd700] p-2 rounded outline-none font-bold mb-4" onchange="carregarReceitaLocal()"></select>
+                <div class="flex items-center justify-between bg-black p-3 border border-gray-800 rounded mb-4">
+                    <label class="text-sm text-gray-400 font-bold"><i class="fa-solid fa-flask"></i> Volume (L):</label>
+                    <input type="number" id="input-volume" class="w-20 bg-[#222] text-white border border-[#444] rounded p-1 text-center font-bold outline-none focus:border-[#b87333]" value="50" min="1" onchange="recalcularVolume()">
+                </div>
+                <div class="p-3 bg-black border border-gray-800 rounded">
+                    <div class="mb-3 pb-3 border-b border-gray-800"><div class="text-xs text-gray-500 mb-1">Descrição:</div><div id="info-desc" class="text-sm text-gray-300 italic">--</div></div>
+                    <div class="flex justify-between text-sm mb-1"><span class="text-gray-500">ABV / IBU Base:</span><span id="info-abv-ibu" class="font-bold text-[#b87333]">-- % / -- IBU</span></div>
+                    <div class="flex justify-between text-sm mb-3 pb-3 border-b border-gray-800"><span class="text-gray-500">Eficiência Calculada:</span><span id="info-eficiencia" class="font-bold text-white">-- %</span></div>
+                    <div class="text-xs text-gray-500 mb-1 uppercase font-bold"><i class="fa-solid fa-droplet text-blue-400"></i> Água de Processo:</div>
+                    <div class="flex justify-between text-sm"><span>Infusão:</span> <span id="calc-agua-infusao" class="text-white font-bold">-- L</span></div>
+                    <div class="flex justify-between text-sm"><span>Lavagem:</span> <span id="calc-agua-lavagem" class="text-white font-bold">-- L</span></div>
+                    <div class="flex justify-between text-sm mt-1 pt-1 border-t border-gray-900"><span class="font-bold">Total Água:</span> <span id="calc-agua-total" class="font-bold text-[#b87333]">-- L</span></div>
+                </div>
+                <button onclick="enviarReceitaParaESP32()" id="btn-send" class="btn btn-primary w-full mt-4"><i class="fa-solid fa-play"></i> DESPACHAR PARA ESP32</button>
+            </div>
+            <div class="panel">
+                <div class="panel-header flex justify-between"><span><i class="fa-solid fa-wheat-awn"></i> Insumos</span><span id="total-custo" class="text-[#00ff00] font-mono no-print">R$ 0,00</span></div>
+                <div class="overflow-x-auto" style="max-height: 400px;">
+                    <table id="tabela-insumos">
+                        <thead><tr><th>Tipo</th><th>Insumo</th><th>Qtd</th><th class="no-print">Custo</th></tr></thead>
+                        <tbody id="lista-insumos"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="lg:col-span-8 space-y-4">
+            <div class="panel border-[#b87333] relative overflow-hidden shadow-[0_0_15px_rgba(184,115,51,0.1)] no-print">
+                <div class="absolute top-0 left-0 w-1.5 h-full bg-[#b87333]"></div>
+                <div class="flex justify-between items-center mb-2">
+                    <h2 class="text-[#b87333] font-bold text-xs tracking-widest uppercase"><i class="fa-solid fa-bell"></i> Instrução Operador</h2>
+                    <span id="esp-modo" class="text-xs font-bold px-3 py-1 rounded bg-gray-800 border border-gray-600 text-white">MODO: --</span>
+                </div>
+                <div class="bg-red-900/20 border border-red-900/50 rounded-lg p-4 flex items-center gap-4">
+                    <i class="fa-solid fa-triangle-exclamation text-red-500 text-3xl animate-pulse"></i>
+                    <div><div class="text-gray-400 text-xs uppercase mb-1">Ação Requerida na etapa atual:</div><div id="operador-acao" class="text-white font-mono text-xl font-bold tracking-wider">AGUARDANDO INÍCIO...</div></div>
+                </div>
+            </div>
+
+            <div class="panel relative no-print">
+                <div class="panel-header"><i class="fa-solid fa-project-diagram"></i> P&ID Vetorial Dinâmico</div>
+                <div class="w-full bg-[#0a0a0a] rounded-lg border border-[#222] aspect-[16/9] relative overflow-hidden flex justify-center items-center">
+                    <svg id="pid-svg" viewBox="0 0 800 450" class="w-full h-full max-h-[400px]">
+                        <defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M 20 0 L 0 0 0 20" fill="none" stroke="#1a1a1a" stroke-width="1"/></pattern><linearGradient id="fireGrad" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stopColor="#ef4444" /><stop offset="100%" stopColor="#f59e0b" /></linearGradient></defs>
+                        <rect width="100%" height="100%" fill="url(#grid)" />
+                        <path d="M 160 310 L 160 360 L 250 360" class="pipe" /><path d="M 290 360 L 320 360 L 320 60" class="pipe" /><path d="M 320 60 L 120 60 L 120 100" class="pipe" /><path d="M 320 60 L 440 60 L 440 100" class="pipe" /><path d="M 720 340 L 720 380 L 610 380 L 610 355" class="pipe" /><path d="M 590 335 L 560 335 L 560 120 L 480 120" class="pipe" /><path d="M 480 280 L 560 280 L 560 70 L 680 70" class="pipe" /><path d="M 760 70 L 780 70 L 780 300 L 760 300" class="pipe" />
+                        <g id="flow-recirc" class="hidden-flow"><path d="M 160 310 L 160 360 L 250 360 L 290 360 L 320 360 L 320 60 L 120 60 L 120 100" class="pipe-flow-mosto" /></g>
+                        <g id="flow-transfer" class="hidden-flow"><path d="M 160 310 L 160 360 L 250 360 L 290 360 L 320 360 L 320 60 L 440 60 L 440 100" class="pipe-flow-mosto" /></g>
+                        <g id="flow-cooling" class="hidden-flow"><path d="M 720 340 L 720 380 L 610 380 L 610 355 L 590 335 L 560 335 L 560 120 L 480 120" class="pipe-flow-agua" /><path d="M 480 280 L 560 280 L 560 70 L 680 70" class="pipe-flow-quente" /><path d="M 760 70 L 780 70 L 780 300 L 760 300" class="pipe-flow-agua" /></g>
+                        <rect x="80" y="100" width="160" height="210" rx="10" fill="#1a1a1a" stroke="#555" stroke-width="3" />
+                        <text x="160" y="150" fill="white" text-anchor="middle" font-weight="bold" font-size="16">P1 - Mostura</text>
+                        <text id="txt-t1" x="160" y="240" fill="#eab308" text-anchor="middle" font-family="monospace" font-size="24">-- °C</text>
+                        <g id="fire-p1" class="hidden-flow pulse-fire"><path d="M 140 330 Q 160 290 180 330 Q 160 360 140 330" fill="url(#fireGrad)" /></g>
+                        <rect x="400" y="100" width="160" height="210" rx="10" fill="#1a1a1a" stroke="#555" stroke-width="3" />
+                        <text x="480" y="150" fill="white" text-anchor="middle" font-weight="bold" font-size="16">P2 - Fervura</text>
+                        <text id="txt-t2" x="480" y="240" fill="#eab308" text-anchor="middle" font-family="monospace" font-size="24">-- °C</text>
+                        <path id="chiller-coil" d="M 480 120 Q 420 140 480 160 Q 540 180 480 200 Q 420 220 480 240 Q 540 260 480 280" fill="none" stroke="#444" stroke-width="5" />
+                        <g id="fire-p2" class="hidden-flow pulse-fire"><path d="M 460 330 Q 480 290 500 330 Q 480 360 460 330" fill="url(#fireGrad)" /></g>
+                        <circle id="bg-pump1" cx="270" cy="360" r="20" fill="#222" stroke="#555" stroke-width="3" />
+                        <text x="270" y="365" fill="white" text-anchor="middle" font-size="12" font-weight="bold">B1</text>
+                        <circle id="anim-pump1" cx="270" cy="360" r="26" fill="none" stroke="#eab308" stroke-width="2" class="hidden-flow" style="animation: pulseFire 1s infinite;" />
+                        <circle id="bg-pump2" cx="600" cy="345" r="16" fill="#222" stroke="#555" stroke-width="3" />
+                        <text x="600" y="350" fill="white" text-anchor="middle" font-size="10" font-weight="bold">B2</text>
+                        <circle id="anim-pump2" cx="600" cy="345" r="22" fill="none" stroke="#3b82f6" stroke-width="2" class="hidden-flow" style="animation: pulseFire 1s infinite;" />
+                        <rect x="680" y="40" width="80" height="60" rx="5" fill="#222" stroke="#555" stroke-width="3" />
+                        <text x="720" y="30" fill="#888" text-anchor="middle" font-size="12">Radiador</text>
+                        <g id="radiator-fan" transform="translate(720, 70)" style="transform-origin: 0px 0px;">
+                            <circle cx="0" cy="0" r="20" fill="#111" />
+                            <path d="M 0 -5 L 15 -15 L 5 -5 Z M 0 5 L -15 15 L -5 5 Z M 5 0 L 15 15 L 5 5 Z M -5 0 L -15 -15 L -5 -5 Z" fill="#888" /><circle cx="0" cy="0" r="4" fill="#ccc" />
+                        </g>
+                        <rect x="680" y="260" width="80" height="80" rx="5" fill="#1e3a8a" stroke="#60a5fa" stroke-width="3" fill-opacity="0.2" />
+                        <path d="M 680 290 Q 720 280 760 290 L 760 340 L 680 340 Z" fill="#3b82f6" fill-opacity="0.4" />
+                        <text x="720" y="310" fill="white" text-anchor="middle" font-weight="bold" font-size="12">Água Fria</text>
+                        <text id="txt-t3" x="720" y="330" fill="#60a5fa" text-anchor="middle" font-family="monospace" font-size="12">-- °C</text>
+                    </svg>
+                </div>
+                <div class="mt-4 flex gap-2 justify-center">
+                    <button onclick="enviarComandoESP('iniciar')" class="btn bg-green-900 text-green-400 border border-gray-700 w-1/3"><i class="fa-solid fa-play"></i> INICIAR AUTO</button>
+                    <button onclick="enviarComandoESP('parar')" class="btn bg-red-900 text-red-400 border border-gray-700 w-1/3"><i class="fa-solid fa-stop"></i> EMERGÊNCIA</button>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-header flex justify-between"><span><i class="fa-solid fa-list-check"></i> Execução (Rampa)</span><span class="text-[#b87333] font-mono font-bold no-print" id="esp-tempo">00:00</span></div>
+                <div class="overflow-x-auto" style="max-height: 250px;">
+                    <table>
+                        <thead><tr><th width="10%">#</th><th width="40%">Etapa</th><th width="20%">Alvo (°C)</th><th width="20%">Duração</th><th width="10%" class="no-print">Status</th></tr></thead>
+                        <tbody id="lista-passos"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const DB_URL = "https://railbeer-bf412-default-rtdb.firebaseio.com";
+        let DB_RECEITAS = {}; 
+        let receitaBaseOriginal = null; 
+        let receitaEscaladaAtual = null; 
+
+        // ==========================================
+        // 1. SISTEMA DE LOGIN E SEGURANÇA
+        // ==========================================
+        function verificarEnter(e) {
+            if (e.key === 'Enter') verificarSenha();
+        }
+
+        async function verificarSenha() {
+            const senhaDigitada = document.getElementById('input-senha').value;
+            const btn = document.getElementById('btn-login');
+            const erroMsg = document.getElementById('login-erro');
+            
+            if (!senhaDigitada) return;
+
+            btn.innerHTML = "<i class='fa-solid fa-spinner fa-spin'></i> Verificando Segurança...";
+            erroMsg.classList.add('hidden');
+
+            try {
+                // Tenta puxar a senha salva no Firebase
+                let response = await fetch(`${DB_URL}/config/senha.json`);
+                let senhaBanco = await response.json();
+
+                // Se não existir senha no banco, cria a senha padrão
+                if (!senhaBanco) {
+                    senhaBanco = "railbeer123";
+                    await fetch(`${DB_URL}/config.json`, { 
+                        method: 'PATCH', 
+                        body: JSON.stringify({ senha: senhaBanco }) 
+                    });
+                }
+
+                // Verifica se bate
+                if (senhaDigitada === senhaBanco) {
+                    sessionStorage.setItem('railbeer_auth', 'true');
+                    desbloquearSistema();
+                } else {
+                    erroMsg.classList.remove('hidden');
+                    btn.innerHTML = "<i class='fa-solid fa-lock-open'></i> DESBLOQUEAR SISTEMA";
+                }
+            } catch (e) {
+                erroMsg.innerHTML = "<i class='fa-solid fa-triangle-exclamation'></i> Erro de Conexão com Firebase.";
+                erroMsg.classList.remove('hidden');
+                btn.innerHTML = "<i class='fa-solid fa-lock-open'></i> DESBLOQUEAR SISTEMA";
+            }
+        }
+
+        function desbloquearSistema() {
+            // Oculta a tela de bloqueio
+            document.getElementById('login-screen').style.display = 'none';
+            // Inicia o sistema principal
+            carregarBancoDaNuvem(); 
+            iniciarEscutaESP32();
+        }
+
+        // ==========================================
+        // 2. CARREGAR E EXPORTAR BANCO
+        // ==========================================
+        async function carregarBancoDaNuvem() {
+            try {
+                const response = await fetch(`${DB_URL}/banco_receitas_v6.json`);
+                const dados = await response.json();
+                
+                if (dados && Object.keys(dados).length > 0) {
+                    DB_RECEITAS = dados;
+                    document.getElementById('cloud-status').innerHTML = '<i class="fa-solid fa-check text-green-500"></i> Banco Nuvem Ativo';
+                }
+                
+                popularSelectReceitas();
+                carregarReceitaLocal(); 
+                
+            } catch (erro) {
+                document.getElementById('cloud-status').innerHTML = '<i class="fa-solid fa-triangle-exclamation text-red-500"></i> Offline';
+            }
+        }
+
+        function exportarBancoJSON() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(DB_RECEITAS, null, 2));
+            const downloadAnchorNode = document.createElement('a');
+            downloadAnchorNode.setAttribute("href", dataStr);
+            downloadAnchorNode.setAttribute("download", "catalogo_completo_railbeer.json");
+            document.body.appendChild(downloadAnchorNode); 
+            downloadAnchorNode.click();
+            downloadAnchorNode.remove();
+            alert("Arquivo exportado!");
+        }
+
+        function popularSelectReceitas() {
+            const select = document.getElementById('select-receita');
+            select.innerHTML = "";
+            const grupos = {};
+            
+            Object.keys(DB_RECEITAS).forEach(key => {
+                const rec = DB_RECEITAS[key];
+                if (!grupos[rec.grupo]) grupos[rec.grupo] = [];
+                grupos[rec.grupo].push({ id: key, nome: rec.nome });
+            });
+
+            Object.keys(grupos).forEach(gn => {
+                const optgroup = document.createElement('optgroup');
+                optgroup.label = gn;
+                grupos[gn].forEach(r => {
+                    const option = document.createElement('option');
+                    option.value = r.id; option.text = r.nome;
+                    optgroup.appendChild(option);
+                });
+                select.appendChild(optgroup);
+            });
+        }
+
+        function carregarReceitaLocal() {
+            const id = document.getElementById('select-receita').value;
+            if(!DB_RECEITAS[id]) return;
+            receitaBaseOriginal = JSON.parse(JSON.stringify(DB_RECEITAS[id])); 
+            document.getElementById('input-volume').value = receitaBaseOriginal.volume || 50;
+            recalcularVolume(); 
+        }
+
+        // ==========================================
+        // 3. RECALCULAR TUDO E RENDERIZAR INSUMOS
+        // ==========================================
+        function recalcularVolume() {
+            if(!receitaBaseOriginal) return;
+
+            let volDesejado = parseFloat(document.getElementById('input-volume').value);
+            if (isNaN(volDesejado) || volDesejado <= 0) volDesejado = 1;
+
+            let volBase = receitaBaseOriginal.volume || 50;
+            let fatorDeEscala = volDesejado / volBase;
+
+            receitaEscaladaAtual = JSON.parse(JSON.stringify(receitaBaseOriginal));
+            receitaEscaladaAtual.volume = volDesejado; 
+
+            document.getElementById('info-desc').innerText = receitaEscaladaAtual.desc || "--";
+            document.getElementById('info-abv-ibu').innerText = `${receitaEscaladaAtual.abv || 0}% / ${receitaEscaladaAtual.ibu || 0} IBU`;
+            document.getElementById('info-eficiencia').innerText = `${receitaEscaladaAtual.eficiencia || 0}%`;
+
+            document.getElementById('print-title').innerText = receitaEscaladaAtual.nome || "Receita Sem Nome";
+            document.getElementById('print-desc').innerText = receitaEscaladaAtual.desc || "";
+            document.getElementById('print-vol').innerText = volDesejado;
+            document.getElementById('print-abv').innerText = receitaEscaladaAtual.abv || 0;
+            document.getElementById('print-ibu').innerText = receitaEscaladaAtual.ibu || 0;
+            document.getElementById('print-ef').innerText = receitaEscaladaAtual.eficiencia || 0;
+
+            const tbodyInsumos = document.getElementById('lista-insumos');
+            tbodyInsumos.innerHTML = "";
+            
+            let custoTotal = 0;
+            let malteTotalKg = 0;
+
+            if (receitaEscaladaAtual.insumos) {
+                receitaEscaladaAtual.insumos.forEach(ins => {
+                    let qtdEscalada = ins.qtd * fatorDeEscala;
+                    let unidade = ins.un || "g";
+                    
+                    if(ins.tipo.toLowerCase() === "malte" || ins.tipo.toLowerCase() === "adjunto") {
+                        malteTotalKg += (unidade === "g" ? (qtdEscalada / 1000) : qtdEscalada);
+                    }
+                    
+                    let qtdExibicao;
+                    if (unidade === "kg") qtdExibicao = qtdEscalada.toFixed(2);
+                    else if (unidade === "g") qtdExibicao = qtdEscalada.toFixed(1);
+                    else qtdExibicao = Math.ceil(qtdEscalada); 
+                    
+                    let custoItem = (ins.preco_un || 0) * qtdEscalada;
+                    custoTotal += custoItem;
+                    
+                    tbodyInsumos.innerHTML += `<tr>
+                        <td><span class="text-[10px] bg-gray-800 px-2 py-1 rounded border border-gray-700 text-white uppercase">${ins.tipo}</span></td>
+                        <td class="font-bold text-white">${ins.nome}</td>
+                        <td class="text-yellow-400 font-bold">${qtdExibicao} ${unidade}</td>
+                        <td class="font-mono text-gray-400 no-print">R$ ${custoItem.toFixed(2).replace('.',',')}</td>
+                    </tr>`;
+                });
+            }
+
+            let aguaInfusao = malteTotalKg * 3.0; 
+            let aguaTotal = volDesejado * 1.6; 
+            let aguaLavagem = aguaTotal - aguaInfusao;
+            if (aguaLavagem < 0) aguaLavagem = 0;
+
+            document.getElementById('calc-agua-infusao').innerText = aguaInfusao.toFixed(1) + " L";
+            document.getElementById('calc-agua-lavagem').innerText = aguaLavagem.toFixed(1) + " L";
+            document.getElementById('calc-agua-total').innerText = aguaTotal.toFixed(1) + " L";
+
+            document.getElementById('print-agua-infusao').innerText = aguaInfusao.toFixed(1);
+            document.getElementById('print-agua-lavagem').innerText = aguaLavagem.toFixed(1);
+            document.getElementById('print-agua-total').innerText = aguaTotal.toFixed(1);
+            document.getElementById('total-custo').innerText = `R$ ${custoTotal.toFixed(2).replace('.',',')}`;
+
+            renderizarListaPassos(receitaEscaladaAtual.passos || [], -1);
+        }
+
+        // ==========================================
+        // 4. RENDERIZAR PASSOS
+        // ==========================================
+        function renderizarListaPassos(passos, passoAtivoIdx) {
+            const tbody = document.getElementById('lista-passos');
+            tbody.innerHTML = "";
+            passos.forEach((p, index) => {
+                let statusIcon = '<i class="fa-solid fa-clock text-gray-600"></i>';
+                let rowClass = 'text-gray-500';
+                
+                if (index < passoAtivoIdx) { 
+                    statusIcon = '<i class="fa-solid fa-check text-green-500"></i>'; rowClass = 'text-gray-400 opacity-50'; 
+                } else if (index === passoAtivoIdx) { 
+                    statusIcon = '<i class="fa-solid fa-spinner fa-spin text-yellow-400"></i>'; rowClass = 'text-white font-bold bg-[#222] border-l-4 border-[#b87333]'; 
+                } else {
+                    rowClass = 'text-white';
+                }
+
+                const tempoDisplay = p.tempo_minutos === 0 ? "Até atingir" : p.tempo_minutos + " min";
+                tbody.innerHTML += `<tr class="${rowClass}">
+                    <td>${index + 1}</td><td>${p.nome}</td><td>${p.temp_alvo} °C</td><td>${tempoDisplay}</td><td class="text-center no-print">${statusIcon}</td>
+                </tr>`;
+            });
+        }
+
+        // ==========================================
+        // 5. COMUNICAÇÃO ESP32 E SUPERVISÓRIO
+        // ==========================================
+        async function enviarReceitaParaESP32() {
+            if (!receitaEscaladaAtual) return;
+            const btn = document.getElementById('btn-send');
+            btn.innerHTML = "<i class='fa-solid fa-spinner fa-spin'></i> Gravando...";
+            try {
+                await fetch(`${DB_URL}/receita_pendente.json`, { method: 'PUT', body: JSON.stringify({ nome: receitaEscaladaAtual.nome, passos: receitaEscaladaAtual.passos }) });
+                await fetch(`${DB_URL}/receita_em_execucao_detalhes.json`, { method: 'PUT', body: JSON.stringify(receitaEscaladaAtual) });
+                await enviarComandoESP('carregar_receita');
+                btn.innerHTML = "<i class='fa-solid fa-check'></i> Despachado!";
+                setTimeout(() => { btn.innerHTML = "<i class='fa-solid fa-play'></i> DESPACHAR PARA ESP32"; }, 3000);
+            } catch (e) { alert("Erro ao despachar."); }
+        }
+
+        async function enviarComandoESP(comando) {
+            await fetch(`${DB_URL}/comandos.json`, { method: 'PATCH', body: JSON.stringify({ acao: comando, timestamp: Date.now() }) });
+        }
+
+        function decodificarAcaoOperador(nomePasso) {
+            if (!nomePasso) return "Aguardando...";
+            let n = nomePasso.toLowerCase();
+            if (n.includes("água") || n.includes("agua") || n.includes("aqueci")) return "LIGAR GÁS P1 (AQUECENDO ÁGUA)";
+            if (n.includes("arria") || n.includes("malte")) return "DESLIGAR GÁS P1 / ADICIONAR MALTE LENTAMENTE";
+            if (n.includes("mostura") || n.includes("recirc") || n.includes("sacarifica")) return "LIGAR BOMBA MOSTO (RECIRCULAÇÃO EM P1)";
+            if (n.includes("transf") || n.includes("lavagem")) return "MUDAR VÁLVULAS / TRANSFEGAR MOSTO PARA P2";
+            if (n.includes("fervura")) return "LIGAR GÁS P2 (INICIANDO FERVURA)";
+            if (n.includes("lup") || n.includes("adição") || n.includes("whirfloc")) return "ATENÇÃO: ADICIONAR INSUMO NO TACHO";
+            if (n.includes("resfria") || n.includes("cool") || n.includes("chiller")) return "DESLIGAR GÁS P2 / LIGAR BOMBA ÁGUA E RADIADOR";
+            return "ACOMPANHANDO PROCESSO...";
+        }
+
+        function iniciarEscutaESP32() {
+            const evtSource = new EventSource(`${DB_URL}/esp_estado.json`);
+            evtSource.onopen = () => { document.getElementById('conn-status').innerText = "ONLINE"; document.getElementById('conn-dot').className = "iot-status iot-connected"; };
+            evtSource.addEventListener('put', function(e) {
+                const data = JSON.parse(e.data);
+                if(data.path === "/" && data.data) atualizarSupervisorio(data.data);
+                else if (data.path && data.data !== null) fetch(`${DB_URL}/esp_estado.json`).then(r=>r.json()).then(atualizarSupervisorio);
+            });
+        }
+
+        function atualizarSupervisorio(st) {
+            if(!st) return;
+            if(st.t1 !== undefined) document.getElementById('txt-t1').innerText = st.t1.toFixed(1) + " °C";
+            if(st.t2 !== undefined) document.getElementById('txt-t2').innerText = st.t2.toFixed(1) + " °C";
+            if(st.t3 !== undefined) document.getElementById('txt-t3').innerText = st.t3.toFixed(1) + " °C"; 
+
+            document.getElementById('fire-p1').classList.toggle('hidden-flow', !(st.aquecimento && st.t1_ativo));
+            document.getElementById('fire-p2').classList.toggle('hidden-flow', !(st.aquecimento && !st.t1_ativo));
+            document.getElementById('anim-pump1').classList.toggle('hidden-flow', !st.bomba);
+            document.getElementById('bg-pump1').setAttribute('fill', st.bomba ? '#eab308' : '#222');
+
+            let isTransfer = false, isCooling = false;
+            if (receitaEscaladaAtual && st.passo_idx !== undefined && st.passo_idx !== "N/A") {
+                let pIdx = parseInt(st.passo_idx) - 1;
+                renderizarListaPassos(receitaEscaladaAtual.passos, pIdx);
+                let passoAtual = receitaEscaladaAtual.passos[pIdx];
+                if (passoAtual) {
+                    document.getElementById('operador-acao').innerText = decodificarAcaoOperador(passoAtual.nome);
+                    if (passoAtual.nome.toLowerCase().includes("transf")) isTransfer = true;
+                    if (passoAtual.nome.toLowerCase().includes("resfria") || passoAtual.nome.toLowerCase().includes("cool")) isCooling = true;
+                }
+            }
+
+            document.getElementById('flow-recirc').classList.toggle('hidden-flow', !(st.bomba && !isTransfer));
+            document.getElementById('flow-transfer').classList.toggle('hidden-flow', !(st.bomba && isTransfer));
+            document.getElementById('anim-pump2').classList.toggle('hidden-flow', !isCooling);
+            document.getElementById('bg-pump2').setAttribute('fill', isCooling ? '#3b82f6' : '#222');
+            document.getElementById('radiator-fan').classList.toggle('spin', isCooling);
+            document.getElementById('flow-cooling').classList.toggle('hidden-flow', !isCooling);
+
+            document.getElementById('esp-modo').innerText = "MODO: " + (st.modo || "MANUAL").toUpperCase();
+            if(st.tempo_restante !== undefined) {
+                if(st.tempo_restante === 0 && st.passo_idx >= 0) document.getElementById('esp-tempo').innerText = "AQUECENDO...";
+                else { let m = Math.floor(st.tempo_restante / 60); let s = st.tempo_restante % 60; document.getElementById('esp-tempo').innerText = `${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`; }
+            }
+        }
+
+        // ==========================================
+        // 6. INICIALIZAÇÃO
+        // ==========================================
+        window.onload = () => { 
+            // Verifica se a sessão já está autorizada
+            if (sessionStorage.getItem('railbeer_auth') === 'true') {
+                desbloquearSistema();
+            } else {
+                // Mantém a tela de login visível e foca no input de senha
+                document.getElementById('login-screen').style.display = 'flex';
+                document.getElementById('input-senha').focus();
+            }
+        };
+    </script>
+</body>
+</html>
